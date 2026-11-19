@@ -358,11 +358,23 @@ main(){
     
     processed=0 failed=0
 
-    files=("$imgfolder"/*E.IMG)
-    total=${#files[@]}
+    # list of files that have finished the full pipeline
+    donelist="$listsfolder/GeoTiffs.txt"
+    touch "$donelist"
+
+    # build list of .IMG files not yet in GeoTiffs.txt
+    allfiles=("$imgfolder"/*E.IMG)
+    pending=()
+    for f in "${allfiles[@]}"; do
+        name=$(basename "$f" E.IMG)
+        grep -qxF "$name" "$donelist" || pending+=("$f")
+    done
+
+    total=${#pending[@]}
+    echo "${#allfiles[@]} .IMG files found, $total not yet processed"
     i=0
 
-    for f in "${files[@]}"; do
+    for f in "${pending[@]}"; do
         i=$((i+1))
         name=$(basename "$f" E.IMG)
 
